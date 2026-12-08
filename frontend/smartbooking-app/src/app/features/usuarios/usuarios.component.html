@@ -1,0 +1,53 @@
+<div style="max-width: 900px; margin: 24px auto; padding: 16px;">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+    <h2 style="margin: 0;">Gestión de Usuarios (ADMIN)</h2>
+    <a routerLink="/reservas">Volver a reservas</a>
+  </div>
+
+  <p *ngIf="mensaje" style="color: #1b5e20; font-weight: bold;">{{ mensaje }}</p>
+  <p *ngIf="errorMsg" style="color: #b00020; font-weight: bold;">{{ errorMsg }}</p>
+
+  <div style="padding: 16px; border: 1px solid #ccc; border-radius: 8px; margin-bottom: 20px;">
+    <h3>Crear usuario</h3>
+    <form [formGroup]="usuarioForm" (ngSubmit)="crearUsuario()">
+      <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px;">
+        <input type="text" formControlName="username" placeholder="Usuario" style="padding: 6px;" />
+        <input type="email" formControlName="email" placeholder="Email" style="padding: 6px;" />
+        <input type="text" formControlName="first_name" placeholder="Nombre" style="padding: 6px;" />
+        <input type="text" formControlName="last_name" placeholder="Apellido" style="padding: 6px;" />
+        <select formControlName="rol" style="padding: 6px;">
+          <option value="USER">USER</option>
+          <option value="ADMIN">ADMIN</option>
+        </select>
+        <input type="password" formControlName="password" placeholder="Contraseña (mín. 6)" style="padding: 6px;" />
+      </div>
+      <button type="submit" style="padding: 8px 16px;">Crear usuario</button>
+    </form>
+  </div>
+
+  <table border="1" cellpadding="8" cellspacing="0" style="width: 100%; border-collapse: collapse;">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Usuario</th>
+        <th>Email</th>
+        <th>Rol actual</th>
+        <th>Cambiar rol</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let u of usuarios">
+        <td>{{ u.id }}</td>
+        <td>{{ u.username }}</td>
+        <td>{{ u.email }}</td>
+        <td>{{ u.rol }}</td>
+        <td>
+          <select [value]="u.rol" (change)="cambiarRol(u, $any($event.target).value)">
+            <option value="USER">USER</option>
+            <option value="ADMIN">ADMIN</option>
+          </select>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,65 @@
+<div style="max-width: 420px; margin: 40px auto; padding: 20px; border: 1px solid #ccc; border-radius: 8px;">
+  <h2>SmartBooking Solutions</h2>
+
+  <div style="margin-bottom: 16px;">
+    <button type="button" (click)="alternarModo(false)" [disabled]="!modoRegistro">Iniciar sesión</button>
+    <button type="button" (click)="alternarModo(true)" [disabled]="modoRegistro" style="margin-left: 8px;">Registrarse</button>
+  </div>
+
+  <p *ngIf="errorMsg" style="color: #b00020; font-weight: bold;">{{ errorMsg }}</p>
+
+  <!-- Formulario Reactivo de Login -->
+  <form *ngIf="!modoRegistro" [formGroup]="loginForm" (ngSubmit)="submitLogin()">
+    <div style="margin-bottom: 12px;">
+      <label>Usuario</label><br />
+      <input type="text" formControlName="username" style="width: 100%; padding: 6px;" />
+      <small *ngIf="loginForm.get('username')?.touched && loginForm.get('username')?.invalid" style="color: #b00020;">
+        El usuario es obligatorio.
+      </small>
+    </div>
+
+    <div style="margin-bottom: 12px;">
+      <label>Contraseña</label><br />
+      <input type="password" formControlName="password" style="width: 100%; padding: 6px;" />
+      <small *ngIf="loginForm.get('password')?.touched && loginForm.get('password')?.invalid" style="color: #b00020;">
+        Ingresá una contraseña válida.
+      </small>
+    </div>
+
+    <button type="submit" [disabled]="cargando" style="padding: 8px 16px;">
+      {{ cargando ? 'Ingresando...' : 'Entrar' }}
+    </button>
+  </form>
+
+  <!-- Formulario Reactivo de Registro -->
+  <form *ngIf="modoRegistro" [formGroup]="registroForm" (ngSubmit)="submitRegistro()">
+    <div style="margin-bottom: 10px;">
+      <label>Usuario</label><br />
+      <input type="text" formControlName="username" style="width: 100%; padding: 6px;" />
+    </div>
+
+    <div style="margin-bottom: 10px;">
+      <label>Email</label><br />
+      <input type="email" formControlName="email" style="width: 100%; padding: 6px;" />
+    </div>
+
+    <div style="margin-bottom: 10px;">
+      <label>Nombre</label><br />
+      <input type="text" formControlName="first_name" style="width: 100%; padding: 6px;" />
+    </div>
+
+    <div style="margin-bottom: 10px;">
+      <label>Apellido</label><br />
+      <input type="text" formControlName="last_name" style="width: 100%; padding: 6px;" />
+    </div>
+
+    <div style="margin-bottom: 12px;">
+      <label>Contraseña (mín. 6 caracteres)</label><br />
+      <input type="password" formControlName="password" style="width: 100%; padding: 6px;" />
+    </div>
+
+    <button type="submit" [disabled]="cargando" style="padding: 8px 16px;">
+      {{ cargando ? 'Registrando...' : 'Crear cuenta' }}
+    </button>
+  </form>
+</div>
