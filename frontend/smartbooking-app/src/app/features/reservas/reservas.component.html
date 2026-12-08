@@ -1,106 +1,123 @@
-<div style="max-width: 900px; margin: 24px auto; padding: 16px;">
-  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+<<div class="app-container">
+  <header class="topbar">
     <div>
-      <h2 style="margin: 0;">Reservas - SmartBooking</h2>
-      <small>
-        Usuario: <strong>{{ usuarioActual?.username }}</strong> | Rol: <strong>{{ usuarioActual?.rol }}</strong>
-      </small>
+      <h2 class="topbar-title">Reservas — SmartBooking</h2>
+      <div class="topbar-meta">
+        Usuario: <strong>{{ usuarioActual?.username }}</strong> ·
+        <span class="badge badge-rol">{{ usuarioActual?.rol }}</span>
+      </div>
     </div>
-    <div>
-      <a *ngIf="authService.isAdmin()" routerLink="/usuarios" style="margin-right: 12px;">Gestionar usuarios</a>
-      <button type="button" (click)="cerrarSesion()">Cerrar sesión</button>
+    <div class="topbar-actions">
+      <a *ngIf="authService.isAdmin()" routerLink="/usuarios" class="btn btn-secondary" style="text-decoration: none;">
+        Gestionar usuarios
+      </a>
+      <button type="button" class="btn btn-secondary" (click)="cerrarSesion()">Cerrar sesión</button>
     </div>
-  </div>
+  </header>
 
-  <p *ngIf="mensajeExito" style="color: #1b5e20; font-weight: bold;">{{ mensajeExito }}</p>
-  <p *ngIf="mensajeError" style="color: #b00020; font-weight: bold;">{{ mensajeError }}</p>
+  <div *ngIf="mensajeExito" class="alert-success">{{ mensajeExito }}</div>
+  <div *ngIf="mensajeError" class="alert-error">{{ mensajeError }}</div>
 
-  <!-- Formulario Reactivo para nueva reserva -->
-  <div style="padding: 16px; border: 1px solid #ccc; border-radius: 8px; margin-bottom: 20px;">
+  <section class="card">
     <h3>Nueva reserva</h3>
     <form [formGroup]="reservaForm" (ngSubmit)="crearReserva()">
-      <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px;">
-        <div>
-          <label>Sala</label><br />
-          <select formControlName="sala" style="padding: 6px;">
+      <div class="form-grid">
+        <div class="field">
+          <label for="res-sala">Sala</label>
+          <select id="res-sala" formControlName="sala">
             <option *ngFor="let s of salas" [value]="s.id">{{ s.nombre }} (Cap. {{ s.capacidad }})</option>
           </select>
         </div>
 
-        <div>
-          <label>Fecha</label><br />
-          <input type="date" formControlName="fecha" style="padding: 6px;" />
+        <div class="field">
+          <label for="res-fecha">Fecha</label>
+          <input id="res-fecha" type="date" formControlName="fecha" />
         </div>
 
-        <div>
-          <label>Hora inicio</label><br />
-          <input type="time" formControlName="hora_inicio" style="padding: 6px;" />
+        <div class="field">
+          <label for="res-inicio">Hora inicio</label>
+          <input id="res-inicio" type="time" formControlName="hora_inicio" />
         </div>
 
-        <div>
-          <label>Hora fin</label><br />
-          <input type="time" formControlName="hora_fin" style="padding: 6px;" />
+        <div class="field">
+          <label for="res-fin">Hora fin</label>
+          <input id="res-fin" type="time" formControlName="hora_fin" />
         </div>
 
-        <div style="flex: 1; min-width: 180px;">
-          <label>Motivo</label><br />
-          <input type="text" formControlName="motivo" placeholder="Reunión, trabajo, etc." style="width: 100%; padding: 6px;" />
+        <div class="field">
+          <label for="res-motivo">Motivo</label>
+          <input id="res-motivo" type="text" formControlName="motivo" placeholder="Reunión, trabajo, etc." />
         </div>
       </div>
 
-      <button type="submit" [disabled]="enviando" style="padding: 8px 16px;">
+      <button type="submit" class="btn btn-primary" [disabled]="enviando">
         {{ enviando ? 'Guardando...' : 'Reservar' }}
       </button>
     </form>
 
-    <!-- Franjas ocupadas para la fecha y sala elegidas -->
-    <div style="margin-top: 14px; font-size: 0.9em;">
-      <strong>Horarios ya ocupados en la fecha/sala seleccionada:</strong>
-      <span *ngIf="franjasOcupadas.length === 0"> Ninguno (disponible).</span>
-      <ul *ngIf="franjasOcupadas.length > 0" style="margin: 6px 0 0 0;">
-        <li *ngFor="let f of franjasOcupadas">
-          {{ f.fecha }} de {{ f.hora_inicio }} a {{ f.hora_fin }}
+    <div class="slots-box">
+      <strong>Horarios ya ocupados en la fecha y sala elegidas:</strong>
+      <span *ngIf="franjasOcupadas.length === 0"> Ninguno (franja disponible).</span>
+      <ul *ngIf="franjasOcupadas.length > 0" class="slots-list">
+        <li *ngFor="let f of franjasOcupadas" class="slot-pill">
+          {{ f.fecha }} · {{ f.hora_inicio }} – {{ f.hora_fin }}
         </li>
       </ul>
     </div>
-  </div>
+  </section>
 
-  <!-- Listado de reservas -->
-  <h3>{{ authService.isAdmin() ? 'Todas las reservas' : 'Mis reservas' }}</h3>
-  <table border="1" cellpadding="8" cellspacing="0" style="width: 100%; border-collapse: collapse;">
-    <thead>
-      <tr>
-        <th>ID</th>
-        <th>Sala</th>
-        <th *ngIf="authService.isAdmin()">Usuario</th>
-        <th>Fecha</th>
-        <th>Horario</th>
-        <th>Motivo</th>
-        <th>Estado</th>
-        <th>Acción</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr *ngFor="let r of reservas">
-        <td>{{ r.id }}</td>
-        <td>{{ r.sala_nombre }}</td>
-        <td *ngIf="authService.isAdmin()">{{ r.usuario_username }}</td>
-        <td>{{ r.fecha }}</td>
-        <td>{{ r.hora_inicio }} - {{ r.hora_fin }}</td>
-        <td>{{ r.motivo || '-' }}</td>
-        <td>{{ r.estado }}</td>
-        <td>
-          <button *ngIf="r.estado === 'CONFIRMADA'" type="button" (click)="cancelar(r.id)">
-            Cancelar
-          </button>
-          <span *ngIf="r.estado !== 'CONFIRMADA'">-</span>
-        </td>
-      </tr>
-      <tr *ngIf="reservas.length === 0">
-        <td [attr.colspan]="authService.isAdmin() ? 8 : 7" style="text-align: center;">
-          No hay reservas registradas.
-        </td>
-      </tr>
-    </tbody>
-  </table>
+  <section class="card">
+    <h3>{{ authService.isAdmin() ? 'Todas las reservas' : 'Mis reservas' }}</h3>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Sala</th>
+            <th *ngIf="authService.isAdmin()">Usuario</th>
+            <th>Fecha</th>
+            <th>Horario</th>
+            <th>Motivo</th>
+            <th>Estado</th>
+            <th>Acción</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let r of reservas">
+            <td>#{{ r.id }}</td>
+            <td>{{ r.sala_nombre }}</td>
+            <td *ngIf="authService.isAdmin()">{{ r.usuario_username }}</td>
+            <td>{{ r.fecha }}</td>
+            <td>{{ r.hora_inicio }} – {{ r.hora_fin }}</td>
+            <td>{{ r.motivo || '—' }}</td>
+            <td>
+              <span
+                class="badge"
+                [class.badge-confirmada]="r.estado === 'CONFIRMADA'"
+                [class.badge-cancelada]="r.estado !== 'CONFIRMADA'"
+              >
+                {{ r.estado }}
+              </span>
+            </td>
+            <td>
+              <button
+                *ngIf="r.estado === 'CONFIRMADA'"
+                type="button"
+                class="btn btn-danger"
+                (click)="cancelar(r.id)"
+              >
+                Cancelar
+              </button>
+              <span *ngIf="r.estado !== 'CONFIRMADA'">—</span>
+            </td>
+          </tr>
+          <tr *ngIf="reservas.length === 0">
+            <td [attr.colspan]="authService.isAdmin() ? 8 : 7" style="text-align: center; color: #9fb0c7;">
+              No hay reservas registradas.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
 </div>

@@ -1,53 +1,86 @@
-<div style="max-width: 900px; margin: 24px auto; padding: 16px;">
-  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-    <h2 style="margin: 0;">Gestión de Usuarios (ADMIN)</h2>
-    <a routerLink="/reservas">Volver a reservas</a>
-  </div>
+<div class="app-container">
+  <header class="topbar">
+    <div>
+      <h2 class="topbar-title">Gestión de Usuarios</h2>
+      <div class="topbar-meta">Administración de cuentas y roles del sistema</div>
+    </div>
+    <div class="topbar-actions">
+      <a routerLink="/reservas" class="btn btn-secondary" style="text-decoration: none;">Volver a reservas</a>
+    </div>
+  </header>
 
-  <p *ngIf="mensaje" style="color: #1b5e20; font-weight: bold;">{{ mensaje }}</p>
-  <p *ngIf="errorMsg" style="color: #b00020; font-weight: bold;">{{ errorMsg }}</p>
+  <div *ngIf="mensaje" class="alert-success">{{ mensaje }}</div>
+  <div *ngIf="errorMsg" class="alert-error">{{ errorMsg }}</div>
 
-  <div style="padding: 16px; border: 1px solid #ccc; border-radius: 8px; margin-bottom: 20px;">
+  <section class="card">
     <h3>Crear usuario</h3>
     <form [formGroup]="usuarioForm" (ngSubmit)="crearUsuario()">
-      <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px;">
-        <input type="text" formControlName="username" placeholder="Usuario" style="padding: 6px;" />
-        <input type="email" formControlName="email" placeholder="Email" style="padding: 6px;" />
-        <input type="text" formControlName="first_name" placeholder="Nombre" style="padding: 6px;" />
-        <input type="text" formControlName="last_name" placeholder="Apellido" style="padding: 6px;" />
-        <select formControlName="rol" style="padding: 6px;">
-          <option value="USER">USER</option>
-          <option value="ADMIN">ADMIN</option>
-        </select>
-        <input type="password" formControlName="password" placeholder="Contraseña (mín. 6)" style="padding: 6px;" />
-      </div>
-      <button type="submit" style="padding: 8px 16px;">Crear usuario</button>
-    </form>
-  </div>
-
-  <table border="1" cellpadding="8" cellspacing="0" style="width: 100%; border-collapse: collapse;">
-    <thead>
-      <tr>
-        <th>ID</th>
-        <th>Usuario</th>
-        <th>Email</th>
-        <th>Rol actual</th>
-        <th>Cambiar rol</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr *ngFor="let u of usuarios">
-        <td>{{ u.id }}</td>
-        <td>{{ u.username }}</td>
-        <td>{{ u.email }}</td>
-        <td>{{ u.rol }}</td>
-        <td>
-          <select [value]="u.rol" (change)="cambiarRol(u, $any($event.target).value)">
+      <div class="form-grid">
+        <div class="field">
+          <label for="usr-username">Usuario</label>
+          <input id="usr-username" type="text" formControlName="username" placeholder="usuario" />
+        </div>
+        <div class="field">
+          <label for="usr-email">Email</label>
+          <input id="usr-email" type="email" formControlName="email" placeholder="correo@ejemplo.com" />
+        </div>
+        <div class="field">
+          <label for="usr-nombre">Nombre</label>
+          <input id="usr-nombre" type="text" formControlName="first_name" placeholder="Nombre" />
+        </div>
+        <div class="field">
+          <label for="usr-apellido">Apellido</label>
+          <input id="usr-apellido" type="text" formControlName="last_name" placeholder="Apellido" />
+        </div>
+        <div class="field">
+          <label for="usr-rol">Rol</label>
+          <select id="usr-rol" formControlName="rol">
             <option value="USER">USER</option>
             <option value="ADMIN">ADMIN</option>
           </select>
-        </td>
-      </tr>
-    </tbody>
-  </table>
+        </div>
+        <div class="field">
+          <label for="usr-pass">Contraseña</label>
+          <input id="usr-pass" type="password" formControlName="password" placeholder="Mín. 6 caracteres" />
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary">Crear usuario</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h3>Usuarios registrados</h3>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Usuario</th>
+            <th>Email</th>
+            <th>Rol actual</th>
+            <th>Cambiar rol</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let u of usuarios">
+            <td>#{{ u.id }}</td>
+            <td>{{ u.username }}</td>
+            <td>{{ u.email }}</td>
+            <td><span class="badge badge-rol">{{ u.rol }}</span></td>
+            <td>
+              <select
+                [value]="u.rol"
+                (change)="cambiarRol(u, $any($event.target).value)"
+                style="padding: 6px 10px; border-radius: 6px; background: #0b0f17; color: #f0f6fc; border: 1px solid #30405c;"
+              >
+                <option value="USER">USER</option>
+                <option value="ADMIN">ADMIN</option>
+              </select>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
 </div>
