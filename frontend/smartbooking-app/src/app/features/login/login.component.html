@@ -1,0 +1,94 @@
+<div style="max-width: 440px; margin: 56px auto; padding: 0 16px;">
+  <div class="card">
+    <h2 style="margin: 0 0 6px 0;">SmartBooking Solutions</h2>
+    <p class="topbar-meta" style="margin: 0 0 18px 0;">
+      Gestión de espacios de coworking y reservas sin solapamientos.
+    </p>
+
+    <div style="display: flex; gap: 8px; margin-bottom: 18px;">
+      <button
+        type="button"
+        class="btn"
+        [class.btn-primary]="!modoRegistro"
+        [class.btn-secondary]="modoRegistro"
+        (click)="alternarModo(false)"
+      >
+        Iniciar sesión
+      </button>
+      <button
+        type="button"
+        class="btn"
+        [class.btn-primary]="modoRegistro"
+        [class.btn-secondary]="!modoRegistro"
+        (click)="alternarModo(true)"
+      >
+        Registrarse
+      </button>
+    </div>
+
+    <div *ngIf="errorMsg" class="alert-error">{{ errorMsg }}</div>
+
+    <form *ngIf="!modoRegistro" [formGroup]="loginForm" (ngSubmit)="submitLogin()">
+      <div class="field" style="margin-bottom: 14px;">
+        <label for="login-username">Usuario</label>
+        <input id="login-username" type="text" formControlName="username" placeholder="Ej: admin" />
+        <small *ngIf="loginForm.get('username')?.touched && loginForm.get('username')?.invalid" class="field-error">
+          El usuario es obligatorio.
+        </small>
+      </div>
+
+      <div class="field" style="margin-bottom: 18px;">
+        <label for="login-password">Contraseña</label>
+        <input id="login-password" type="password" formControlName="password" placeholder="••••••••" />
+        <small *ngIf="loginForm.get('password')?.touched && loginForm.get('password')?.invalid" class="field-error">
+          Ingresá una contraseña válida.
+        </small>
+      </div>
+
+      <button type="submit" class="btn btn-primary" [disabled]="cargando" style="width: 100%;">
+        {{ cargando ? 'Ingresando...' : 'Entrar' }}
+      </button>
+    </form>
+
+    <form *ngIf="modoRegistro" [formGroup]="registroForm" (ngSubmit)="submitRegistro()">
+      <div class="field" style="margin-bottom: 12px;">
+        <label for="reg-username">Usuario</label>
+        <input id="reg-username" type="text" formControlName="username" />
+        <small *ngIf="registroForm.get('username')?.touched && registroForm.get('username')?.invalid" class="field-error">
+          Mínimo 3 caracteres.
+        </small>
+      </div>
+
+      <div class="field" style="margin-bottom: 12px;">
+        <label for="reg-email">Email</label>
+        <input id="reg-email" type="email" formControlName="email" />
+        <small *ngIf="registroForm.get('email')?.touched && registroForm.get('email')?.invalid" class="field-error">
+          Ingresá un email válido.
+        </small>
+      </div>
+
+      <div class="form-grid" style="margin-bottom: 12px;">
+        <div class="field">
+          <label for="reg-nombre">Nombre</label>
+          <input id="reg-nombre" type="text" formControlName="first_name" />
+        </div>
+        <div class="field">
+          <label for="reg-apellido">Apellido</label>
+          <input id="reg-apellido" type="text" formControlName="last_name" />
+        </div>
+      </div>
+
+      <div class="field" style="margin-bottom: 18px;">
+        <label for="reg-password">Contraseña</label>
+        <input id="reg-password" type="password" formControlName="password" />
+        <small *ngIf="registroForm.get('password')?.touched && registroForm.get('password')?.invalid" class="field-error">
+          Mínimo 6 caracteres.
+        </small>
+      </div>
+
+      <button type="submit" class="btn btn-primary" [disabled]="cargando" style="width: 100%;">
+        {{ cargando ? 'Registrando...' : 'Crear cuenta' }}
+      </button>
+    </form>
+  </div>
+</div>
